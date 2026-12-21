@@ -20,8 +20,14 @@ export type SortDirection = "asc" | "desc";
 export const statusIndex = (s: string) => INVOICE_STATUSES.findIndex((x) => x.value === s);
 export const statusLabel = (s: string) => INVOICE_STATUSES.find((x) => x.value === s)?.label ?? s;
 
-export const rupiah = (n: number | null | undefined) =>
-  n == null ? "-" : new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
+// terima angka atau string desimal dari API ("1250000.00"); kosong/tidak valid -> "-"
+export const rupiah = (n: number | string | null | undefined) => {
+  if (n == null || n === "") return "-";
+  const v = Number(n);
+  return Number.isFinite(v)
+    ? new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(v)
+    : "-";
+};
 
 // warna badge per status (makin gelap makin dekat ke Paid; palet aplikasi saja)
 export const statusBadgeClass: Record<string, string> = {

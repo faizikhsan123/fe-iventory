@@ -1,64 +1,59 @@
 import { useState } from "react";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
-import useCreateTransactionItem from "./createTransactionItem";
+import { isAxiosError } from "axios";
+import { AxiosInstance } from "@/lib/axios";
+import { translateServerMessage } from "@/lib/serverMessages";
 import type { StockOut } from "@/schemas/StockOut";
-import useCreateTransaction from "./create";
-import type { TransactionResult } from "@/types/Stockout";
+import type { StockOutResult } from "@/types/Stockout";
 
 const MySwal = withReactContent(Swal);
 
+// Simpan stock out dalam SATU request ke POST /stock-out.
+// Backend menyimpan header transaksi + semua barang sekaligus:
+// kalau ada satu barang yang stoknya kurang, tidak ada data yang tersimpan.
 const useSubmitStockKeluar = () => {
-  const { postTransaction } = useCreateTransaction();
-  const { postTransactionItem } = useCreateTransactionItem();
-
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<TransactionResult | null>(null);
+  const [result, setResult] = useState<StockOutResult | null>(null);
 
   const submit = async (values: StockOut) => {
     setSubmitting(true);
     setError("");
 
-    let transaction: TransactionResult;
-
-    // step 1: bikin header transaksi
     try {
-      transaction = await postTransaction({
-        employes_id: values.employes_id,
+      const response = await AxiosInstance.post("/stock-out", {
+        employes_id: Number(values.employes_id),
+        date: values.date, // format "2026-12-15"
         note: values.note,
-        date: values.date,
-      });
-    } catch (err) {
-      const message = (err as Error).message || "Failed to create transaction";
-      setError(message);
-      MySwal.fire("Failed!", message, "error");
-      setSubmitting(false);
-      return null;
-    }
-
-    // step 2: loop submit tiap baris barang
-    try {
-      for (const item of values.items) {
-        await postTransactionItem({
-          transactions_id: transaction.id,
+        items: values.items.map((item) => ({
           items_id: Number(item.items_id),
           qty: item.qty,
-          date: values.date, // "2026-10-02", bukan transaction.date
-        });
-      }
+        })),
+      });
+
+      const transaction = response.data.data as StockOutResult;
+      setResult(transaction);
+      MySwal.fire("Success!", "Stock-out transaction saved successfully.", "success");
+      return transaction;
     } catch (err) {
-      const message = (err as Error).message || "Failed to save one of the items";
+      let message = "Failed to save stock-out transaction";
+      if (isAxiosError(err)) {
+        const resData = err.response?.data;
+        if (resData?.errors) {
+          message = (Object.values(resData.errors).flat() as unknown[])
+            .map((m) => translateServerMessage(String(m)))
+            .join(", ");
+        } else if (resData?.message) {
+          message = translateServerMessage(resData.message);
+        }
+      }
       setError(message);
       MySwal.fire("Failed!", message, "error");
-      setSubmitting(false);
       return null;
+    } finally {
+      setSubmitting(false);
     }
-
-    setResult(transaction);
-    MySwal.fire("Success!", "Stock-out transaction saved successfully.", "success");
-    setSubmitting(false);
-    return transaction;
   };
 
   return { submit, submitting, error, result };

@@ -9,7 +9,9 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { useInvoiceActions, type Invoice } from "@/hooks/Invoice/useInvoice";
 
 const InvoicePage = () => {
-  const { isAdmin } = useAuth();
+  // admin & service: akses penuh; office: baca saja (aturan di src/lib/navigation.ts)
+  const { canWrite } = useAuth();
+  const canEdit = canWrite("/invoices");
   const { remove } = useInvoiceActions();
 
   const [formOpen, setFormOpen] = useState(false);
@@ -56,8 +58,9 @@ const InvoicePage = () => {
 
       <SambutanComponent
         paragraf1="Invoice"
-        button={isAdmin ? "+ Add Invoice" : undefined}
-        onclick={isAdmin ? openCreate : undefined}
+        compact
+        button={canEdit ? "+ Add Invoice" : undefined}
+        onclick={canEdit ? openCreate : undefined}
       />
 
       <InvoiceFormDialog open={formOpen} onOpenChange={setFormOpen} invoice={editing} onSuccess={refresh} />
@@ -66,15 +69,15 @@ const InvoicePage = () => {
         open={detailId !== null}
         onOpenChange={(o) => !o && setDetailId(null)}
         invoiceId={detailId}
-        canEdit={isAdmin}
+        canEdit={canEdit}
         onChanged={refresh}
       />
 
       <TableInvoice
         refreshKey={refreshKey}
         onDetail={openDetail}
-        onEdit={isAdmin ? openEdit : undefined}
-        onDelete={isAdmin ? handleDelete : undefined}
+        onEdit={canEdit ? openEdit : undefined}
+        onDelete={canEdit ? handleDelete : undefined}
       />
     </div>
   );

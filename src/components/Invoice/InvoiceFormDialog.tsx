@@ -17,6 +17,8 @@ const emptyForm: InvoiceForm = {
   division: "",
   client: "",
   amount: "",
+  employee_cost: "",
+  gm_cost: "",
   invoice_date: "",
   notes: "",
 };
@@ -31,6 +33,8 @@ const toForm = (invoice: Invoice | null): InvoiceForm =>
         division: invoice.division,
         client: invoice.client ?? "",
         amount: invoice.amount != null ? String(invoice.amount) : "",
+        employee_cost: invoice.employee_cost != null ? String(invoice.employee_cost) : "",
+        gm_cost: invoice.gm_cost != null ? String(invoice.gm_cost) : "",
         invoice_date: invoice.invoice_date ?? "",
         notes: invoice.notes ?? "",
       }
@@ -167,6 +171,32 @@ function InvoiceFormBody({
                 className={inputClass}
                 value={form.amount}
                 onValueChange={(raw) => set("amount", raw)}
+                placeholder="0"
+                disabled={saving}
+              />
+            </label>
+
+            <label className="space-y-2">
+              <span className={labelClass}>
+                Employees Cost (Rp) <span className="font-normal text-[#50688C]">(optional)</span>
+              </span>
+              <CurrencyInput
+                className={inputClass}
+                value={form.employee_cost}
+                onValueChange={(raw) => set("employee_cost", raw)}
+                placeholder="0"
+                disabled={saving}
+              />
+            </label>
+
+            <label className="space-y-2">
+              <span className={labelClass}>
+                GM Cost (Rp) <span className="font-normal text-[#50688C]">(optional)</span>
+              </span>
+              <CurrencyInput
+                className={inputClass}
+                value={form.gm_cost}
+                onValueChange={(raw) => set("gm_cost", raw)}
                 placeholder="0"
                 disabled={saving}
               />

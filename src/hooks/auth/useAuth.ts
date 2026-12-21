@@ -1,4 +1,6 @@
 // hooks/useAuth.ts
+import { canWritePath, homePathFor, toRoles, type Role } from "@/lib/navigation";
+
 export interface AuthUser {
   id: number;
   name: string;
@@ -7,13 +9,29 @@ export interface AuthUser {
   permissions: string[];
 }
 
-export const useAuth = () => {
-  const raw = localStorage.getItem("user");
-  const user: AuthUser | null = raw ? JSON.parse(raw) : null;
-
-  // Satu-satunya sumber kebenaran hak ubah data. Role lain (mis. "office") read-only.
-  const isAdmin = Boolean(user?.roles?.includes("admin"));
-
-  return { user, isAdmin };
+const readUser = (): AuthUser | null => {
+  try {
+    const raw = localStorage.getItem("user");
+    return raw ? (JSON.parse(raw) as AuthUser) : null;
+  } catch {
+    return null;
+  }
 };
 
+export const useAuth = () => {
+  const user = readUser();
+  const roles: Role[] = toRoles(user?.roles);
+
+  // admin = akses tulis penuh + Manajemen User. Role lain dibatasi lewat src/lib/navigation.ts.
+  const isAdmin = roles.includes("admin");
+
+  return {
+    user,
+    roles,
+    isAdmin,
+    /** Boleh tambah/ubah/hapus di halaman `path`? (lihat `writeRoles` di konfigurasi menu) */
+    canWrite: (path: string) => canWritePath(path, roles),
+    /** Halaman awal role ini (null = tidak punya akses ke menu mana pun) */
+    homePath: homePathFor(roles),
+  };
+};

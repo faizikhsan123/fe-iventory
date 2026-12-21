@@ -26,6 +26,9 @@ export type Invoice = {
   division: string;
   client: string | null;
   amount: number | null;
+  // diisi manual (tanpa rumus); API bisa kirim number atau string desimal seperti amount
+  employee_cost: number | string | null;
+  gm_cost: number | string | null;
   status: string;
   invoice_date: string | null;
   notes: string | null;
@@ -46,6 +49,8 @@ export type InvoiceForm = {
   division: string;
   client: string;
   amount: string;
+  employee_cost: string;
+  gm_cost: string;
   invoice_date: string;
   notes: string;
 };
@@ -121,6 +126,8 @@ export const useInvoiceActions = () => {
     division: f.division,
     client: f.client.trim() || null,
     amount: f.amount === "" ? null : Number(f.amount),
+    employee_cost: f.employee_cost === "" ? null : Number(f.employee_cost),
+    gm_cost: f.gm_cost === "" ? null : Number(f.gm_cost),
     invoice_date: f.invoice_date || null,
     notes: f.notes.trim() || null,
   });

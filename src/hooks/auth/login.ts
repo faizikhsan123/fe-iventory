@@ -1,6 +1,8 @@
+import { isAxiosError } from "axios";
 import { AxiosInstance } from "@/lib/axios";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { homePathFor, toRoles } from "@/lib/navigation";
 
 export const UseLogin = () => {
   const [error, SetError] = useState("");
@@ -23,18 +25,19 @@ export const UseLogin = () => {
 
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(user)); // simpan user (isi role & permission)
-      // redirect ke halaman dashboard
-      navigate("/");
+      // arahkan ke halaman pertama yang boleh dibuka role ini (service -> invoice, sales -> sales)
+      navigate(homePathFor(toRoles(user?.roles)) ?? "/", { replace: true });
       //   jika login berhasil, maka reset state email dan password
       SetEmail("");
       SetPassword("");
-    } catch (error: any) {
-      if (error.response?.status === 401) {
+    } catch (error) {
+      const status = isAxiosError(error) ? error.response?.status : undefined;
+      if (status === 401) {
         SetError("Incorrect email or password");
-      } else if (error.response?.status === 403) {
+      } else if (status === 403) {
         SetError("You do not have access");
       } else {
-        SetError(error.message);
+        SetError(error instanceof Error ? error.message : "Login failed");
       }
     } finally {
       SetLoading(false);

@@ -4,7 +4,8 @@ import { INVOICE_STATUSES, statusIndex } from "@/lib/invoice";
 // posisi invoice di tahapan: langkah yang sudah lewat terisi, langkah sekarang disorot.
 // compact: lingkaran kecil tanpa label (tabel/kartu). Penuh: tiap langkah berbagi lebar sama, label membungkus,
 // jadi 7 tahap tetap muat di layar HP tanpa scroll horizontal.
-const InvoiceStepper = ({ status, compact = false }: { status: string; compact?: boolean }) => {
+// dense (hanya bersama compact): lingkaran & garis lebih kecil untuk kolom tabel yang sempit.
+const InvoiceStepper = ({ status, compact = false, dense = false }: { status: string; compact?: boolean; dense?: boolean }) => {
   const current = statusIndex(status);
 
   return (
@@ -29,8 +30,8 @@ const InvoiceStepper = ({ status, compact = false }: { status: string; compact?:
             )}
             <span
               title={s.hint}
-              className={`relative grid place-items-center rounded-full text-[10px] font-bold ring-2 ${
-                compact ? "h-5 w-5" : "h-6 w-6 sm:h-7 sm:w-7 sm:text-xs"
+              className={`relative grid place-items-center rounded-full font-bold ring-2 ${
+                compact ? (dense ? "h-4 w-4 text-[9px]" : "h-5 w-5 text-[10px]") : "h-6 w-6 text-[10px] sm:h-7 sm:w-7 sm:text-xs"
               } ${
                 active
                   ? "bg-[#112D4E] text-white ring-[#8FB0DC]"
@@ -39,7 +40,7 @@ const InvoiceStepper = ({ status, compact = false }: { status: string; compact?:
                     : "bg-white text-[#7B8FAE] ring-[#BFCCE3]"
               }`}
             >
-              {done ? <Check size={compact ? 11 : 14} /> : i + 1}
+              {done ? <Check size={compact ? (dense ? 9 : 11) : 14} /> : i + 1}
             </span>
             {!compact && (
               <span
@@ -49,7 +50,7 @@ const InvoiceStepper = ({ status, compact = false }: { status: string; compact?:
               </span>
             )}
             {compact && i < INVOICE_STATUSES.length - 1 && (
-              <span aria-hidden="true" className={`h-0.5 w-4 ${done ? "bg-[#3F72AF]" : "bg-[#DBE2EF]"}`} />
+              <span aria-hidden="true" className={`h-0.5 ${dense ? "w-2" : "w-4"} ${done ? "bg-[#3F72AF]" : "bg-[#DBE2EF]"}`} />
             )}
           </li>
         );

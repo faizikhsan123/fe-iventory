@@ -1,5 +1,6 @@
-export function formatTanggalIndo(dateString) {
-  return new Date(dateString).toLocaleDateString('en-GB', {
+export function formatTanggalIndo(dateString: string | number | Date | null | undefined) {
+  // cast: perilaku lama dipertahankan persis (null -> 1970, undefined -> Invalid Date)
+  return new Date(dateString as string | number | Date).toLocaleDateString('en-GB', {
     day: '2-digit',
     month: 'long',
     year: 'numeric'
@@ -66,4 +67,22 @@ export function formatServerDate(value: string | null | undefined): string {
     const k = w.toLowerCase();
     return ID_MONTHS[k] ?? ID_DAYS[k] ?? w;
   });
+}
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+/**
+ * Tanggal ringkas "dd-mm-yyyy" (mis. "04-10-2025") untuk tabel yang sempit.
+ * - ISO "2025-10-04" / "2025-10-04 00:00:00" dibaca langsung (tanpa geser zona waktu).
+ * - teks lain yang bisa di-parse Date diformat dengan waktu lokal.
+ * - kosong -> "-"; teks yang tidak dikenali dikembalikan apa adanya.
+ */
+export function formatShortDate(value: string | null | undefined): string {
+  if (!value) return "-";
+  const text = String(value).trim();
+  const iso = text.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s].*)?$/);
+  if (iso) return `${iso[3]}-${iso[2]}-${iso[1]}`;
+  const d = new Date(text);
+  if (Number.isNaN(d.getTime())) return text;
+  return `${pad2(d.getDate())}-${pad2(d.getMonth() + 1)}-${d.getFullYear()}`;
 }

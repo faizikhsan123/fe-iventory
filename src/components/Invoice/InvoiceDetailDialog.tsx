@@ -232,6 +232,8 @@ function DetailBody({ invoiceId, canEdit, onChanged }: Omit<Props, "open" | "onO
                 ["Order", invoice.sort_order == null ? "-" : String(invoice.sort_order)],
                 ["Client", invoice.client || "-"],
                 ["Amount", rupiah(invoice.amount)],
+                ["Employees Cost", rupiah(invoice.employee_cost)],
+                ["GM Cost", rupiah(invoice.gm_cost)],
                 ["Service Date", invoice.service_date ? formatTanggalIndo(invoice.service_date) : "-"],
                 ["Invoice Submitted Date", invoice.invoice_date ? formatTanggalIndo(invoice.invoice_date) : "-"],
               ].map(([k, v]) => (

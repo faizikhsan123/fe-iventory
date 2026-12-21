@@ -16,3 +16,7 @@ export const searchInputClass =
 export const iconButtonClass =
   "h-10 w-10 rounded-lg border border-[#BFCCE3] bg-white p-0 text-[#112D4E] hover:bg-[#DBE2EF] disabled:opacity-50";
 export const dangerIconButtonClass = `${iconButtonClass} hover:border-[#F2B8B5] hover:bg-[#FDECEA]`;
+
+// Kerangka dialog form (header + isi scroll + footer), lebar sedang.
+export const dialogContentClass =
+  "flex max-h-[92dvh] w-[calc(100%-1.5rem)] flex-col gap-0 overflow-hidden rounded-xl border border-[#DBE2EF] bg-white p-0 sm:max-w-lg";
